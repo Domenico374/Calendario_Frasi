@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una frase al giorno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, caldo, incoraggiante; poche parole, molta aria.
+   IDEA: il calendario da tavolo a strappo: un foglio per giorno, si strappa per passare al successivo.
+   PICTURE: il grande foglio di carta con anelli, numero enorme, giorno, e la frase in corsivo.
+   COLOUR and TYPE: fondo rosso pomodoro, carta bianca, inchiostro nero, domeniche in rosso; Oswald per numeri, Source Serif corsivo per la frase.
+   LAYOUT: titolo piccolo, foglio al centro, comandi sotto, mese in miniatura in fondo. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#c8352e,#2a1210);--bg2:light-dark(#a92a24,#1d0c0b);
+  --paper:light-dark(#ffffff,#f3eee6);--ink:#16130f;--soft:#6d655c;--red:#c8352e;
+  --onbg:#fff6ef;--line:#e6dfd5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg) 40%,var(--bg2));color:var(--onbg);
+  font:16px/1.55 "Source Serif 4",Georgia,serif;overflow-x:clip;min-height:100vh}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:720px;margin:0 auto}
+h1{font:500 clamp(22px,4vw,30px)/1.05 Oswald,Impact,sans-serif;letter-spacing:.01em;margin:0 0 4px;text-wrap:balance}
+.sub{margin:0 0 26px;opacity:.85}
+.pad{position:relative;perspective:1400px}
+.rings{position:absolute;left:0;right:0;top:-12px;display:flex;justify-content:space-around;padding:0 18%;z-index:4}
+.rings i{width:14px;height:30px;border-radius:8px;background:linear-gradient(90deg,#3a3633,#9a948d 45%,#2b2826);box-shadow:0 2px 3px #0005}
+.stack{position:relative}
+.stack::before,.stack::after{content:"";position:absolute;left:6px;right:6px;bottom:-6px;height:100%;background:var(--paper);border-radius:10px;opacity:.55;z-index:0}
+.stack::after{left:12px;right:12px;bottom:-12px;opacity:.3}
+.sheet{position:relative;z-index:2;background:var(--paper);color:var(--ink);border-radius:10px;
+  box-shadow:0 18px 40px #0004,0 2px 0 #0001;overflow:hidden;transform-origin:50% 0;min-height:440px;display:flex;flex-direction:column}
+.top{background:var(--red);color:#fff;text-align:center;padding:26px 16px 12px;font:500 18px/1 Oswald,sans-serif;letter-spacing:.06em}
+.top small{display:block;font-size:13px;opacity:.85;margin-top:5px;letter-spacing:.04em}
+.num{font:700 clamp(120px,30vw,190px)/.9 Oswald,Impact,sans-serif;text-align:center;margin:18px 0 0}
+.wd{text-align:center;font:500 22px/1 Oswald,sans-serif;letter-spacing:.04em;color:var(--soft);margin:6px 0 0}
+.sun .num,.sun .wd{color:var(--red)}
+.quote{margin:auto 0 0;padding:22px clamp(18px,6vw,48px) 30px;border-top:1px dashed var(--line);text-align:center}
+.quote p{margin:0;font:italic 500 clamp(19px,3.4vw,24px)/1.4 "Source Serif 4",Georgia,serif;text-wrap:balance}
+.today-tag{display:inline-block;margin-top:12px;font:500 13px/1 Oswald,sans-serif;letter-spacing:.05em;color:var(--red)}
+.tear{animation:tear .55s ease-in forwards}
+.back{animation:back .45s ease-out}
+@keyframes tear{to{transform:rotateX(-75deg) translateY(-30px);opacity:0}}
+@keyframes back{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.tear,.back{animation:none}}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:32px 0 10px}
+button{font:500 16px/1 Oswald,sans-serif;letter-spacing:.03em;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #fff8;background:transparent;color:var(--onbg);cursor:pointer}
+button:hover{background:#ffffff1a}
+button:disabled{opacity:.35;cursor:default;background:transparent}
+button.main{background:var(--onbg);color:var(--red);border-color:var(--onbg)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.msg{text-align:center;min-height:24px;font-size:15px;opacity:.9}
+.month{margin-top:30px;background:#0000001f;border-radius:14px;padding:16px}
+.month h2{font:500 18px/1 Oswald,sans-serif;margin:0 0 12px;text-align:center;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.grid b{font:500 13px/1 Oswald,sans-serif;opacity:.75;padding:4px 0}
+.grid button{min-height:40px;padding:0;border-radius:10px;border:0;font-size:16px}
+.grid button.sel{background:var(--onbg);color:var(--red)}
+.grid button.now{box-shadow:inset 0 0 0 2px var(--onbg)}
+.grid .su{color:#ffd0c8}
+.grid button.sel.su{color:var(--red)}
+.hint{text-align:center;font-size:14px;opacity:.75;margin:18px 0 0}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Una frase al giorno</h1>
+  <p class="sub">Strappa il foglio per passare al giorno dopo.</p>
+
+  <div class="pad">
+    <div class="rings"><i></i><i></i><i></i></div>
+    <div class="stack">
+      <article class="sheet" id="sheet" aria-live="polite">
+        <div class="top"><span id="mese"></span><small id="anno"></small></div>
+        <div class="num" id="num"></div>
+        <div class="wd" id="wd"></div>
+        <div class="quote"><p id="frase"></p><span class="today-tag" id="tag"></span></div>
+      </article>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <button id="prev" aria-label="Giorno prima">‹ Ieri</button>
+    <button id="oggi">Oggi</button>
+    <button id="next" class="main" aria-label="Strappa e vai al giorno dopo">Strappa ›</button>
+    <button id="copia">Copia la frase</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+
+  <section class="month" aria-label="Mese">
+    <h2 id="mtitle"></h2>
+    <div class="grid" id="grid"></div>
+  </section>
+  <p class="hint">Puoi usare anche le frecce ← → della tastiera.</p>
+</main>
+
+<script>
+{
+const FRASI = [
+  "Non serve vedere tutta la scala: basta salire il primo gradino.",
+  "Oggi fai una cosa piccola, ma falla con tutto il cuore.",
+  "Anche i giorni lenti ti portano avanti.",
+  "Sei più forte di quanto ti ricordi.",
+  "Respira. Hai già superato giorni più difficili di questo.",
+  "Il progresso conta più della perfezione.",
+  "Ogni mattina è una pagina bianca: scrivila con gentilezza.",
+  "Quello che oggi semini, domani lo raccogli.",
+  "Non devi farcela da solo: chiedere aiuto è coraggio.",
+  "Un passo alla volta è comunque un cammino.",
+  "Sii per te stesso l'amico che vorresti accanto.",
+  "La costanza fa più strada della fretta.",
+  "Ciò che ti spaventa spesso è proprio ciò che ti fa crescere.",
+  "Oggi scegli una cosa per cui dire grazie.",
+  "Non confrontare il tuo inizio con la metà del cammino di un altro.",
+  "Le radici crescono in silenzio, prima dei fiori.",
+  "Puoi ricominciare in qualsiasi momento della giornata.",
+  "Fai spazio a ciò che conta, lascia andare il resto.",
+  "Un sorriso dato oggi torna indietro, prima o poi.",
+  "La calma è una forza, non una debolezza.",
+  "Hai il diritto di riposare senza sentirti in colpa.",
+  "Credi nella strada anche quando non vedi la fine.",
+  "Le piccole abitudini costruiscono grandi cambiamenti.",
+  "Oggi sii orgoglioso anche di un piccolo passo.",
+  "Dove metti l'attenzione, lì cresce la tua vita.",
+  "Non è tardi per diventare chi vuoi essere.",
+  "Un errore è solo un'informazione in più.",
+  "La gentilezza non costa nulla e cambia molto.",
+  "Fidati del tempo: le cose belle maturano piano.",
+  "Ascoltati: dentro di te ci sono già molte risposte.",
+  "Oggi è un buon giorno per essere paziente con te.",
+  "La paura bussa, ma non è lei a decidere.",
+  "Fai del tuo meglio, e il tuo meglio di oggi basta.",
+  "Ogni tempesta, prima o poi, lascia posto al sereno.",
+  "Il coraggio non è non avere paura, è andare avanti lo stesso.",
+  "Prenditi cura delle tue parole: le ascolti anche tu.",
+  "Le cose che contano davvero raramente fanno rumore.",
+  "Scegli la direzione, la velocità verrà da sé.",
+  "Sei un lavoro in corso, ed è bellissimo così.",
+  "Oggi lascia un po' di luce a chi incontri.",
+  "Quello che hai è già abbastanza per cominciare.",
+  "Non tutto va risolto oggi.",
+  "Ogni giorno impari qualcosa, anche quando non te ne accorgi.",
+  "La serenità nasce dall'accettare ciò che non puoi cambiare.",
+  "Tieni stretto ciò che ti fa bene.",
+  "Un no detto con calma è un sì detto a te stesso.",
+  "La strada si fa camminando.",
+  "Oggi cerca la bellezza nelle cose semplici.",
+  "Ciò che fai con amore non è mai tempo perso.",
+  "Sbagliare strada a volte ti fa scoprire posti nuovi.",
+  "Sii fiero della persona che stai diventando.",
+  "Anche la luna ha le sue fasi, eppure resta luna.",
+  "Il momento giusto spesso è adesso.",
+  "La fiducia si costruisce un giorno alla volta, anche quella in te.",
+  "Rallenta: la vita succede anche nelle pause.",
+  "Quando non sai cosa fare, fai la cosa più gentile.",
+  "Le difficoltà di oggi sono la forza di domani.",
+  "Non serve essere perfetti per essere preziosi.",
+  "Chiudi la giornata con un pensiero buono.",
+  "Ogni alba è un invito a riprovarci.",
+  "Hai già dentro di te il seme di ciò che desideri.",
+  "Oggi scegli la speranza: è un'abitudine anche lei."
+];
+const MESI=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+const GIORNI=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
+const $=id=>document.getElementById(id);
+const oggi=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+const INIZIO=new Date(2027,0,1);
+const fraseDi=d=>{const n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2027,0,1))/864e5);return FRASI[((n%FRASI.length)+FRASI.length)%FRASI.length]};
+const partenza=()=>oggi()<INIZIO?INIZIO:oggi();
+let cur=partenza(), busy=false;
+
+function render(){
+  const d=cur, sh=$("sheet");
+  $("mese").textContent=MESI[d.getMonth()];
+  $("anno").textContent=d.getFullYear();
+  $("num").textContent=d.getDate();
+  $("wd").textContent=GIORNI[d.getDay()];
+  $("frase").textContent=fraseDi(d);
+  $("tag").textContent=same(d,oggi())?"La frase di oggi":"";
+  sh.classList.toggle("sun",d.getDay()===0);
+  $("prev").disabled=d<=INIZIO;
+  renderMese();
+}
+function renderMese(){
+  const y=cur.getFullYear(), m=cur.getMonth(), t=oggi();
+  $("mtitle").textContent=MESI[m]+" "+y;
+  const primo=(new Date(y,m,1).getDay()+6)%7, tot=new Date(y,m+1,0).getDate();
+  let h=["Lu","Ma","Me","Gi","Ve","Sa","Do"].map((g,i)=>`<b class="${i===6?"su":""}">${g}</b>`).join("");
+  h+="<span></span>".repeat(primo);
+  for(let g=1;g<=tot;g++){
+    const dd=new Date(y,m,g), c=[];
+    if(g===cur.getDate())c.push("sel");
+    if(same(dd,t))c.push("now");
+    if(dd.getDay()===0)c.push("su");
+    if(dd<INIZIO){h+=`<span style="opacity:.4;padding:10px 0">${g}</span>`;continue}
+    h+=`<button data-g="${g}" class="${c.join(" ")}" aria-label="${g} ${MESI[m]}">${g}</button>`;
+  }
+  $("grid").innerHTML=h;
+}
+function vai(d,strappa){
+  if(busy)return;
+  if(d<INIZIO)d=INIZIO;
+  const sh=$("sheet");
+  cur=d; $("msg").textContent="";
+  if(strappa&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    busy=true; sh.classList.add("tear");
+    setTimeout(()=>{sh.classList.remove("tear");render();sh.classList.add("back");busy=false},520);
+  } else {
+    render(); sh.classList.remove("back"); void sh.offsetWidth; sh.classList.add("back");
+  }
+}
+const sposta=n=>new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+n);
+$("next").onclick=()=>vai(sposta(1),true);
+$("prev").onclick=()=>vai(sposta(-1),false);
+$("oggi").onclick=()=>vai(partenza(),false);
+if(oggi()<INIZIO)$("oggi").textContent="1 gennaio";
+$("sheet").onclick=()=>vai(sposta(1),true);
+$("grid").onclick=e=>{const b=e.target.closest("button");if(b)vai(new Date(cur.getFullYear(),cur.getMonth(),+b.dataset.g),false)};
+$("copia").onclick=async()=>{
+  const testo=`${cur.getDate()} ${MESI[cur.getMonth()]}: ${fraseDi(cur)}`;
+  try{await navigator.clipboard.writeText(testo);$("msg").textContent="Frase copiata."}
+  catch{$("msg").textContent="Non riesco a copiare: tieni premuto sulla frase per selezionarla."}
+};
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight")vai(sposta(1),true);
+  if(e.key==="ArrowLeft")vai(sposta(-1),false);
+});
+let x0=null;
+$("sheet").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+$("sheet").addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){e.preventDefault();vai(sposta(dx<0?1:-1),dx<0)}});
+$("sheet").style.cursor="pointer";
+render();
+}
+</script>
+</body>
+</html>
